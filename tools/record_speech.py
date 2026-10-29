@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
 """Records every letter and word the game says, with ElevenLabs voices.
 
-Run from the project root with an ElevenLabs API key in the environment:
+Run from the project root with an ElevenLabs API key in the environment, and
+Praat at hand through uv, which measures vowels and finds where a consonant
+ends:
 
-    ELEVENLABS_API_KEY=... python3 tools/record_speech.py
+    ELEVENLABS_API_KEY=... uv run --with praat-parselmouth python3 tools/record_speech.py
 
 That records whatever is missing or out of date and leaves the rest alone,
 so adding a word to WordBank and re-running this costs one short request.
 
-    python3 tools/record_speech.py pl/letters/y en/words/dog   # redo these
-    python3 tools/record_speech.py --force                     # redo all
-    uv run --with praat-parselmouth python3 tools/record_speech.py --check --retake 6
+    ... tools/record_speech.py pl/letters/y en/words/dog   # redo these
+    ... tools/record_speech.py --force                     # redo all
+    ... tools/record_speech.py --check --retake 6          # proof-listen, fix
 
 Clips land in assets/speech/<language>/letters/<name>.wav and
 assets/speech/<language>/words/<concept id>.wav, which is where the game looks
@@ -28,7 +30,7 @@ reads the same text a little differently every time. A lone vowel is measured
 instead (see VOWELS), because the transcriber writes "E" for an e and a y
 alike; that takes Praat, which is why --check runs under uv with parselmouth.
 
-Stdlib only, like the other tools here, apart from Praat for --check.
+Stdlib only, like the other tools here, apart from Praat.
 """
 
 import argparse
@@ -90,23 +92,49 @@ FADE_OUT = 0.03
 ##
 ## English capitals come out as their names, except Y, which the voice reads
 ## so like "I" that a listener cannot tell them apart; spelled "why" it is
-## unmistakable. Polish ones are written out as the name, the way a teacher
-## says them: "be", "ce", "eł". Two exceptions there: Y is its sound, because
-## its name "igrek" does not contain it, and Ó is a plain "u" — it sounds
-## exactly like U, and "u kreskowane" is a spelling lesson rather than a sound.
-## The Y is written "Yyy.", the way Polish spells a hesitation: a lone "y"
-## gets read as the Spanish word, which is "i", or set the voice babbling.
-## E is a capital with a full stop, which lands on the right vowel more often
-## than the bare letter; VOWELS below checks that it did.
+## unmistakable.
+##
+## Polish letters are their sounds, the way children learn to read, not their
+## names: P is "p", not "pe". Ó is a plain "u", and Y is written "Yyy.", the
+## way Polish spells a hesitation: a lone "y" gets read as the Spanish word,
+## which is "i", or sets the voice babbling. E is a capital with a full stop,
+## which lands on the right vowel more often than the bare letter; VOWELS
+## below checks that it did. A consonant is said as a syllable ("py", "ci",
+## "rzy"), and SOUNDS below cuts its vowel back off.
 LETTERS = {
     "en": {c: c.upper() for c in "abcdefghijklmnopqrstuvwxyz"} | {"y": "Why."},
     "pl": {
-        "a": "a", "ą": "ą", "b": "be", "c": "ce", "ć": "cie", "d": "de",
-        "e": "E.", "ę": "ę", "f": "ef", "g": "gie", "h": "ha", "i": "i",
-        "j": "jot", "k": "ka", "l": "el", "ł": "eł", "m": "em", "n": "en",
-        "ń": "eń", "o": "o", "ó": "u", "p": "pe", "r": "er", "s": "es",
-        "ś": "eś", "t": "te", "u": "u", "w": "wu", "y": "Yyy.", "z": "zet",
-        "ź": "ziet", "ż": "żet",
+        "a": "a", "ą": "ą", "b": "by", "c": "cy", "ć": "ci", "d": "dy",
+        "e": "E.", "ę": "ę", "f": "fy", "g": "gy", "h": "hy", "i": "i",
+        "j": "jy", "k": "ky", "l": "ly", "ł": "ły", "m": "my", "n": "ny",
+        "ń": "ni", "o": "o", "ó": "u", "p": "py", "r": "ry", "s": "Sss...",
+        "ś": "si", "t": "ty", "u": "u", "w": "wy", "y": "Yyy.", "z": "Zzz...",
+        "ź": "zi", "ż": "rzy",
+    },
+}
+
+## No voice will say a bare consonant, so a consonant is recorded as a syllable
+## and cut where its vowel starts (found by measuring, see vowel_onset), plus
+## this many seconds of the vowel, faded out. A hiss or a buzz carries on its
+## own, so it keeps none. A p, b or m is a click or a blip without a vowel, so
+## it keeps the faintest trace of one.
+##
+## S and Z are held instead, the way you would hiss or buzz them to a child:
+## "Sss..." comes back as a clean hiss with no vowel in it at all, so there is
+## nothing to cut, only a length to cap. (Not Ż: "Żżż..." comes back voiceless,
+## which is "sz".)
+HUSH = 0.0
+BREATH = 0.05
+HELD = "held"
+MAX_HELD = 0.5  ## Seconds; "Fff..." once ran on for 1.3.
+SOUNDS = {
+    "pl": {
+        "s": HELD, "z": HELD,
+        "c": HUSH, "ć": HUSH, "f": HUSH, "h": HUSH, "ś": HUSH,
+        "w": HUSH, "ź": HUSH, "ż": HUSH,
+        "b": BREATH, "d": BREATH, "g": BREATH, "k": BREATH, "p": BREATH,
+        "t": BREATH, "j": BREATH, "l": BREATH, "ł": BREATH, "m": BREATH,
+        "n": BREATH, "ń": BREATH, "r": BREATH,
     },
 }
 
@@ -178,7 +206,8 @@ def clips() -> dict:
             name = f"{language}/letters/{LETTER_FILE_NAMES.get(letter, letter)}"
             wanted[name] = {"language": language, "kind": "letters", "text": text,
                             "expect": [letter, text],
-                            "vowel": VOWELS.get(language, {}).get(letter)}
+                            "vowel": VOWELS.get(language, {}).get(letter),
+                            "sound": SOUNDS.get(language, {}).get(letter)}
     for concept in read_words():
         for language in LETTERS:
             word = concept[language]
@@ -193,7 +222,28 @@ def clips() -> dict:
 def recipe(clip: dict) -> dict:
     """What a clip is recorded from; any change to it means recording again."""
     voice, _, model = VOICES[clip["language"]]
-    return {"text": clip["text"], "voice": voice, "model": model}
+    made = {"text": clip["text"], "voice": voice, "model": model}
+    if clip.get("sound") is not None:
+        made["cut"] = clip["sound"]
+    return made
+
+
+def make(key: str, clip: dict) -> array.array:
+    """Records one clip, ready to write: trimmed, levelled, and for a consonant
+    cut back to its sound. A syllable whose vowel cannot be found, or that
+    trails off into something else, is recorded again."""
+    for _ in range(4):
+        samples = shape(trim(synthesise(key, clip["text"], clip["language"])))
+        if clip.get("sound") is None:
+            return samples
+        if clip["sound"] == HELD:
+            return hold(samples)
+        # Levelled before cutting, so a hiss keeps its natural loudness next
+        # to its vowel instead of being blown up to a vowel's.
+        cut = cut_to_sound(samples, clip["text"][-1], clip["sound"])
+        if cut is not None:
+            return cut
+    raise SystemExit(f"Could not find the vowel in {clip['text']!r} in four takes.")
 
 
 # ------------------------------------------------------------------- API ---
@@ -394,8 +444,77 @@ def measure_vowel(samples: array.array):
             round(valley, 1), end - start)
 
 
+def vowel_onset(samples: array.array, vowel: str):
+    """Seconds into a syllable where its vowel (y or i) starts, or None.
+
+    Loudness cannot say: m, n, l and j are nearly as loud as the vowel after
+    them. The mouth can. The vowel is where the first resonance jumps from a
+    consonant's ~250 Hz (or a hiss's noise) to the vowel's 400 Hz and up, and
+    for i where the second climbs past 2300 Hz, held for three frames.
+    """
+    import parselmouth
+
+    sound = parselmouth.Sound([s / 32768 for s in samples], sampling_frequency=RATE)
+    pitch = sound.to_pitch(time_step=0.01, pitch_floor=120, pitch_ceiling=500)
+    formant = sound.to_formant_burg(time_step=0.01, max_number_of_formants=5,
+                                    maximum_formant=5500)
+    intensity = sound.to_intensity(minimum_pitch=120, time_step=0.01)
+    top = intensity.values.max()
+
+    def is_vowel(t):
+        f0, level = pitch.get_value_at_time(t), intensity.get_value(t)
+        f1, f2 = formant.get_value_at_time(1, t), formant.get_value_at_time(2, t)
+        if not (f0 == f0 and level == level and f1 == f1 and f2 == f2):  # NaN: none
+            return False
+        if level < top - 12 or not 250 <= f1 <= 1000:
+            return False
+        if vowel == "i":
+            return f2 >= 2300
+        return f1 >= 380 and 1500 <= f2 <= 2300
+
+    times = [i * 0.01 for i in range(int(sound.duration / 0.01))]
+    for i in range(len(times) - 2):
+        if all(is_vowel(times[i + k]) for k in range(3)):
+            return times[i]
+    return None
+
+
+def hold(samples: array.array) -> array.array:
+    """A held sound, capped at MAX_HELD seconds and faded out."""
+    out = array.array("h", samples[:int(MAX_HELD * RATE)])
+    fade = int(RATE * 0.08)
+    for i in range(min(fade, len(out))):
+        out[-1 - i] = int(out[-1 - i] * i / fade)
+    return out
+
+
+def cut_to_sound(samples: array.array, vowel: str, keep: float):
+    """The consonant of a syllable, with `keep` seconds of its vowel faded out.
+    None when there is no vowel to find, no consonant before it, or the take
+    runs on well past where a syllable ends."""
+    onset = vowel_onset(samples, vowel)
+    if onset is None or onset < 0.02 or len(samples) / RATE > 0.9:
+        return None
+    end = min(len(samples), int((onset + keep) * RATE))
+    out = array.array("h", samples[:end])
+    fade = int(RATE * max(0.015, min(keep, 0.04)))
+    for i in range(min(fade, len(out))):
+        out[-1 - i] = int(out[-1 - i] * i / fade)
+    return out
+
+
 def check(listener: Listener, wanted: dict, names: list) -> list:
-    """Transcribes the recorded clips; returns the names that were misheard."""
+    """Transcribes the recorded clips; returns the names that were misheard.
+
+    A bare consonant is left out: there is nothing in a lone "p" for a
+    transcriber to go on, and the syllable it came from was checked by
+    measuring when it was recorded.
+    """
+    bare = [n for n in names if wanted[n].get("sound") is not None]
+    if bare:
+        print(f"Listen to the {len(bare)} consonants yourself: " + " ".join(bare))
+    names = [n for n in names if n not in bare]
+
     def one(name):
         return (name,) + listener.hear(name, wanted[name], read(OUT / f"{name}.wav"))
 
@@ -416,7 +535,7 @@ def retake(listener: Listener, wanted: dict, names: list, takes: int) -> list:
     def one(name):
         clip = wanted[name]
         for take in range(1, takes + 1):
-            samples = shape(trim(synthesise(listener.key, clip["text"], clip["language"])))
+            samples = make(listener.key, clip)
             heard, ok = listener.hear(name, clip, samples)
             if ok:
                 write(samples, OUT / f"{name}.wav")
@@ -433,6 +552,14 @@ def retake(listener: Listener, wanted: dict, names: list, takes: int) -> list:
 
 
 # ------------------------------------------------------------------ main ---
+
+def need_praat(what: str) -> None:
+    try:
+        import parselmouth  # noqa: F401
+    except ImportError:
+        raise SystemExit(f"{what} needs Praat: run this with "
+                         "`uv run --with praat-parselmouth python3 ...`.")
+
 
 def save_manifest(manifest: dict) -> None:
     text = json.dumps(dict(sorted(manifest.items())), ensure_ascii=False, indent=1)
@@ -463,11 +590,7 @@ def main() -> int:
         scratch = pathlib.Path(os.environ.get("TMPDIR", "/tmp")) / "literki-speech-check"
         scratch.mkdir(parents=True, exist_ok=True)
         if any(wanted[n].get("vowel") for n in names):
-            try:
-                import parselmouth  # noqa: F401
-            except ImportError:
-                raise SystemExit("Checking vowels needs Praat: run this with "
-                                 "`uv run --with praat-parselmouth python3 ...`.")
+            need_praat("Checking vowels")
         listener = Listener(key, scratch)
         doubtful = check(listener, wanted, names)
         if doubtful and args.retake:
@@ -485,9 +608,11 @@ def main() -> int:
         or not (OUT / f"{name}.wav").exists()
     ]
 
+    if any(wanted[n].get("sound") is not None for n in todo):
+        need_praat("Cutting consonants out of syllables")
+
     def record(name):
-        clip = wanted[name]
-        samples = shape(trim(synthesise(key, clip["text"], clip["language"])))
+        samples = make(key, wanted[name])
         write(samples, OUT / f"{name}.wav")
         return name, len(samples) / RATE
 

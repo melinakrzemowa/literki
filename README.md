@@ -129,7 +129,7 @@ a soft woman's voice from a native speaker of each language — Maria for Polish
 Luna for English. 158 clips: every letter of both alphabets and every word.
 
 ```bash
-ELEVENLABS_API_KEY=... python3 tools/record_speech.py
+ELEVENLABS_API_KEY=... uv run --with praat-parselmouth python3 tools/record_speech.py
 ```
 
 That records only what is missing or out of date, so after adding a word it
@@ -155,9 +155,14 @@ exception: alone they glide into a nasal "ł", which no simple formant range
 captures, and the takes that measured cleanest were the ones that sounded
 wrong.
 
-How each letter is read is set in `LETTERS` in the tool. Polish letters are
-read by their names ("be", "ce", "eł"), except Y, which is its sound, and Ó,
-which is a plain "u" rather than "u kreskowane". A letter or word with no
+How each letter is read is set in `LETTERS` in the tool. English letters are
+their names. Polish letters are their sounds, the way children learn to read:
+P is "p", not "pe"; Ó is a plain "u" and Y is the vowel, not "igrek". No voice
+will say a bare consonant, so each is recorded as a syllable ("py", "ci",
+"rzy") and cut where the vowel starts, found by measuring (`SOUNDS` in the
+tool). A hiss or buzz is cut clean; p, b, m and the like keep the faintest
+fading trace of the vowel, since alone they are only a click. S and Z are held
+instead, the voice saying "Sss..." and "Zzz...". A letter or word with no
 recording falls back to the operating system's synthesiser rather than
 staying silent.
 

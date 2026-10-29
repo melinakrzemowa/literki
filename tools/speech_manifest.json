@@ -390,24 +390,28 @@
   "model": "eleven_multilingual_v2"
  },
  "pl/letters/b": {
-  "text": "be",
+  "text": "by",
   "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "model": "eleven_multilingual_v2",
+  "cut": 0.05
  },
  "pl/letters/c": {
-  "text": "ce",
+  "text": "cy",
   "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "model": "eleven_multilingual_v2",
+  "cut": 0.0
  },
  "pl/letters/c-acute": {
-  "text": "cie",
+  "text": "ci",
   "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "model": "eleven_multilingual_v2",
+  "cut": 0.0
  },
  "pl/letters/d": {
-  "text": "de",
+  "text": "dy",
   "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "model": "eleven_multilingual_v2",
+  "cut": 0.05
  },
  "pl/letters/e": {
   "text": "E.",
@@ -420,19 +424,22 @@
   "model": "eleven_multilingual_v2"
  },
  "pl/letters/f": {
-  "text": "ef",
+  "text": "fy",
   "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "model": "eleven_multilingual_v2",
+  "cut": 0.0
  },
  "pl/letters/g": {
-  "text": "gie",
+  "text": "gy",
   "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "model": "eleven_multilingual_v2",
+  "cut": 0.05
  },
  "pl/letters/h": {
-  "text": "ha",
+  "text": "hy",
   "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "model": "eleven_multilingual_v2",
+  "cut": 0.0
  },
  "pl/letters/i": {
   "text": "i",
@@ -440,39 +447,46 @@
   "model": "eleven_multilingual_v2"
  },
  "pl/letters/j": {
-  "text": "jot",
+  "text": "jy",
   "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "model": "eleven_multilingual_v2",
+  "cut": 0.05
  },
  "pl/letters/k": {
-  "text": "ka",
+  "text": "ky",
   "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "model": "eleven_multilingual_v2",
+  "cut": 0.05
  },
  "pl/letters/l": {
-  "text": "el",
+  "text": "ly",
   "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "model": "eleven_multilingual_v2",
+  "cut": 0.05
  },
  "pl/letters/l-stroke": {
-  "text": "eł",
+  "text": "ły",
   "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "model": "eleven_multilingual_v2",
+  "cut": 0.05
  },
  "pl/letters/m": {
-  "text": "em",
+  "text": "my",
   "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "model": "eleven_multilingual_v2",
+  "cut": 0.05
  },
  "pl/letters/n": {
-  "text": "en",
+  "text": "ny",
   "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "model": "eleven_multilingual_v2",
+  "cut": 0.05
  },
  "pl/letters/n-acute": {
-  "text": "eń",
+  "text": "ni",
   "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "model": "eleven_multilingual_v2",
+  "cut": 0.05
  },
  "pl/letters/o": {
   "text": "o",
@@ -485,29 +499,34 @@
   "model": "eleven_multilingual_v2"
  },
  "pl/letters/p": {
-  "text": "pe",
+  "text": "py",
   "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "model": "eleven_multilingual_v2",
+  "cut": 0.05
  },
  "pl/letters/r": {
-  "text": "er",
+  "text": "ry",
   "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "model": "eleven_multilingual_v2",
+  "cut": 0.05
  },
  "pl/letters/s": {
-  "text": "es",
+  "text": "Sss...",
   "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "model": "eleven_multilingual_v2",
+  "cut": "held"
  },
  "pl/letters/s-acute": {
-  "text": "eś",
+  "text": "si",
   "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "model": "eleven_multilingual_v2",
+  "cut": 0.0
  },
  "pl/letters/t": {
-  "text": "te",
+  "text": "ty",
   "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "model": "eleven_multilingual_v2",
+  "cut": 0.05
  },
  "pl/letters/u": {
   "text": "u",
@@ -515,9 +534,10 @@
   "model": "eleven_multilingual_v2"
  },
  "pl/letters/w": {
-  "text": "wu",
+  "text": "wy",
   "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "model": "eleven_multilingual_v2",
+  "cut": 0.0
  },
  "pl/letters/y": {
   "text": "Yyy.",
@@ -525,19 +545,22 @@
   "model": "eleven_multilingual_v2"
  },
  "pl/letters/z": {
-  "text": "zet",
+  "text": "Zzz...",
   "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "model": "eleven_multilingual_v2",
+  "cut": "held"
  },
  "pl/letters/z-acute": {
-  "text": "ziet",
+  "text": "zi",
   "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "model": "eleven_multilingual_v2",
+  "cut": 0.0
  },
  "pl/letters/z-dot": {
-  "text": "żet",
+  "text": "rzy",
   "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "model": "eleven_multilingual_v2",
+  "cut": 0.0
  },
  "pl/words/apple": {
   "text": "jabłko.",
