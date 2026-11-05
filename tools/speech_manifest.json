@@ -380,436 +380,436 @@
   "model": "eleven_v4"
  },
  "pl/letters/a": {
-  "text": "a",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "text": "Posłuchaj: a.",
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/letters/a-ogonek": {
-  "text": "ą",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "text": "Posłuchaj: ą.",
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/letters/b": {
   "text": "by",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2",
-  "cut": 0.05
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice",
+  "cut": 0.15
  },
  "pl/letters/c": {
   "text": "cy",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2",
-  "cut": 0.0
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice",
+  "cut": 0.15
  },
  "pl/letters/c-acute": {
   "text": "ci",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2",
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice",
   "cut": 0.0
  },
  "pl/letters/d": {
   "text": "dy",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2",
-  "cut": 0.05
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice",
+  "cut": 0.15
  },
  "pl/letters/e": {
-  "text": "E.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "text": "Posłuchaj: e.",
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/letters/e-ogonek": {
-  "text": "ę",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "text": "Posłuchaj: ę.",
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/letters/f": {
-  "text": "fy",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2",
-  "cut": 0.0
+  "text": "Fff...",
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice",
+  "cut": "held"
  },
  "pl/letters/g": {
   "text": "gy",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2",
-  "cut": 0.05
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice",
+  "cut": 0.15
  },
  "pl/letters/h": {
-  "text": "hy",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2",
-  "cut": 0.0
+  "text": "Hhh...",
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice",
+  "cut": "held"
  },
  "pl/letters/i": {
-  "text": "i",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "text": "Posłuchaj: i.",
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/letters/j": {
   "text": "jy",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2",
-  "cut": 0.05
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice",
+  "cut": 0.15
  },
  "pl/letters/k": {
   "text": "ky",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2",
-  "cut": 0.05
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice",
+  "cut": 0.15
  },
  "pl/letters/l": {
   "text": "ly",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2",
-  "cut": 0.05
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice",
+  "cut": 0.15
  },
  "pl/letters/l-stroke": {
   "text": "ły",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2",
-  "cut": 0.05
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice",
+  "cut": 0.15
  },
  "pl/letters/m": {
   "text": "my",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2",
-  "cut": 0.05
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice",
+  "cut": 0.15
  },
  "pl/letters/n": {
   "text": "ny",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2",
-  "cut": 0.05
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice",
+  "cut": 0.15
  },
  "pl/letters/n-acute": {
   "text": "ni",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2",
-  "cut": 0.05
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice",
+  "cut": 0.15
  },
  "pl/letters/o": {
-  "text": "o",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "text": "Posłuchaj: o.",
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/letters/o-acute": {
-  "text": "u",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "text": "Posłuchaj: u.",
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/letters/p": {
   "text": "py",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2",
-  "cut": 0.05
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice",
+  "cut": 0.15
  },
  "pl/letters/r": {
   "text": "ry",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2",
-  "cut": 0.05
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice",
+  "cut": 0.15
  },
  "pl/letters/s": {
   "text": "Sss...",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2",
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice",
   "cut": "held"
  },
  "pl/letters/s-acute": {
   "text": "si",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2",
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice",
   "cut": 0.0
  },
  "pl/letters/t": {
   "text": "ty",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2",
-  "cut": 0.05
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice",
+  "cut": 0.15
  },
  "pl/letters/u": {
-  "text": "u",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "text": "Posłuchaj: u.",
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/letters/w": {
-  "text": "wy",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2",
-  "cut": 0.0
+  "text": "Www...",
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice",
+  "cut": "held"
  },
  "pl/letters/y": {
-  "text": "Yyy.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "text": "Posłuchaj: yyy.",
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/letters/z": {
   "text": "Zzz...",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2",
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice",
   "cut": "held"
  },
  "pl/letters/z-acute": {
-  "text": "zi",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2",
-  "cut": 0.0
+  "text": "Źźź...",
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice",
+  "cut": "held"
  },
  "pl/letters/z-dot": {
   "text": "rzy",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2",
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice",
   "cut": 0.0
  },
  "pl/words/apple": {
   "text": "jabłko.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/ball": {
   "text": "piłka.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/banana": {
   "text": "banan.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/bed": {
   "text": "łóżko.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/bike": {
   "text": "rower.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/bird": {
   "text": "ptak.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/boat": {
   "text": "łódka.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/book": {
   "text": "książka.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/bread": {
   "text": "chleb.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/cake": {
   "text": "tort.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/car": {
   "text": "auto.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/carrot": {
   "text": "marchewka.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/cat": {
   "text": "kot.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/chair": {
   "text": "krzesło.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/cheese": {
   "text": "ser.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/clock": {
   "text": "zegar.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/cloud": {
   "text": "chmura.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/cow": {
   "text": "krowa.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/dog": {
   "text": "pies.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/door": {
   "text": "drzwi.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/duck": {
   "text": "kaczka.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/egg": {
   "text": "jajko.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/fish": {
   "text": "ryba.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/flower": {
   "text": "kwiat.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/fox": {
   "text": "lis.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/frog": {
   "text": "żaba.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/hat": {
   "text": "czapka.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/heart": {
   "text": "serce.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/horse": {
   "text": "koń.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/house": {
   "text": "dom.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/key": {
   "text": "klucz.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/lamp": {
   "text": "lampa.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/leaf": {
   "text": "liść.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/lemon": {
   "text": "cytryna.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/lion": {
   "text": "lew.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/milk": {
   "text": "mleko.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/moon": {
   "text": "księżyc.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/mouse": {
   "text": "mysz.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/pear": {
   "text": "gruszka.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/pig": {
   "text": "świnka.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/rabbit": {
   "text": "królik.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/sheep": {
   "text": "owca.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/shoe": {
   "text": "but.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/snail": {
   "text": "ślimak.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/star": {
   "text": "gwiazda.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/sun": {
   "text": "słońce.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/table": {
   "text": "stół.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/train": {
   "text": "pociąg.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/tree": {
   "text": "drzewo.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  },
  "pl/words/turtle": {
   "text": "żółw.",
-  "voice": "d4Z5Fvjohw3zxGpV8XUV",
-  "model": "eleven_multilingual_v2"
+  "voice": "voices/pl.wav@f2a886eeb380",
+  "model": "omnivoice"
  }
 }

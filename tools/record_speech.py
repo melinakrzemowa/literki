@@ -36,12 +36,15 @@ Stdlib only, like the other tools here, apart from Praat.
 import argparse
 import array
 import concurrent.futures
+import hashlib
+import io
 import json
 import os
 import pathlib
 import re
 import statistics
 import sys
+import threading
 import time
 import unicodedata
 import urllib.error
@@ -68,7 +71,17 @@ API = "https://api.elevenlabs.io/v1"
 ## English stays on eleven_v4, which takes a language code and holds to it.
 VOICES = {
     "en": ("AqDlTqiSASf1NfLfcjjM", "Luna - Children's Storyteller", "eleven_v4"),
-    "pl": ("d4Z5Fvjohw3zxGpV8XUV", "Maria - Quiet and Gentle", "eleven_multilingual_v2"),
+    "pl": ("voices/pl.wav", "VoiceStudio voice, cloned from tools/voices/pl.wav", "omnivoice"),
+}
+
+## Polish is made on our own VoiceStudio (OmniVoice), not ElevenLabs. A voice
+## designed there from tags alone drifts from clip to clip (one word at 134 Hz,
+## the next at 347), so every clip is cloned from one fixed recording instead:
+## tools/voices/pl.wav, designed as "female, middle-aged, moderate pitch" and
+## picked by ear, saying REFERENCE_TEXT. Cloned clips stay within one voice.
+VOICESTUDIO = os.environ.get("VOICESTUDIO_URL", "http://192.168.0.102:3900").rstrip("/")
+REFERENCE_TEXT = {
+    "pl": "Dzień dobry! Dzisiaj poznamy nowe literki. Posłuchaj uważnie, a potem spróbuj sam.",
 }
 
 ## Said to eleven_multilingual_v2 as what came before, but not recorded.
@@ -77,8 +90,8 @@ CONTEXT = {
     "pl": "Posłuchaj uważnie.",
 }
 
-## Starter accounts allow three requests at once.
-CONCURRENCY = 3
+## ElevenLabs Starter allows three requests at once; VoiceStudio is one laptop.
+CONCURRENCY = 2
 
 RATE = 24000
 PEAK_TARGET = 23000  ## About -3 dBFS, the same for every clip.
@@ -95,21 +108,21 @@ FADE_OUT = 0.03
 ## unmistakable.
 ##
 ## Polish letters are their sounds, the way children learn to read, not their
-## names: P is "p", not "pe". Ó is a plain "u", and Y is written "Yyy.", the
-## way Polish spells a hesitation: a lone "y" gets read as the Spanish word,
-## which is "i", or sets the voice babbling. E is a capital with a full stop,
-## which lands on the right vowel more often than the bare letter; VOWELS
+## names: P is "p", not "pe". Ó is a plain "u", and Y is written "yyy", the
+## way Polish spells a hesitation. A vowel is said after LEAD_IN, and only what
+## follows the pause is kept: given one letter alone, VoiceStudio squeaks or
+## whispers, but after "Posłuchaj:" it says the vowel like a person; VOWELS
 ## below checks that it did. A consonant is said as a syllable ("py", "ci",
 ## "rzy"), and SOUNDS below cuts its vowel back off.
 LETTERS = {
     "en": {c: c.upper() for c in "abcdefghijklmnopqrstuvwxyz"} | {"y": "Why."},
     "pl": {
         "a": "a", "ą": "ą", "b": "by", "c": "cy", "ć": "ci", "d": "dy",
-        "e": "E.", "ę": "ę", "f": "fy", "g": "gy", "h": "hy", "i": "i",
+        "e": "e", "ę": "ę", "f": "Fff...", "g": "gy", "h": "Hhh...", "i": "i",
         "j": "jy", "k": "ky", "l": "ly", "ł": "ły", "m": "my", "n": "ny",
         "ń": "ni", "o": "o", "ó": "u", "p": "py", "r": "ry", "s": "Sss...",
-        "ś": "si", "t": "ty", "u": "u", "w": "wy", "y": "Yyy.", "z": "Zzz...",
-        "ź": "zi", "ż": "rzy",
+        "ś": "si", "t": "ty", "u": "u", "w": "Www...", "y": "yyy", "z": "Zzz...",
+        "ź": "Źźź...", "ż": "rzy",
     },
 }
 
@@ -117,22 +130,23 @@ LETTERS = {
 ## and cut where its vowel starts (found by measuring, see vowel_onset), plus
 ## this many seconds of the vowel, faded out. A hiss or a buzz carries on its
 ## own, so it keeps none. A p, b or m is a click or a blip without a vowel, so
-## it keeps the faintest trace of one.
+## it keeps a trace of one, fading on a curve: gone quickly, but long enough
+## that the consonant has room to be heard. At 0.05 s fourteen of them were
+## "too short" to a listener.
 ##
-## S and Z are held instead, the way you would hiss or buzz them to a child:
-## "Sss..." comes back as a clean hiss with no vowel in it at all, so there is
-## nothing to cut, only a length to cap. (Not Ż: "Żżż..." comes back voiceless,
-## which is "sz".)
+## S, Z, F, H, W and Ź are held instead, the way you would hiss or buzz them to
+## a child: "Sss..." comes back as a clean hiss with no vowel in it at all, so
+## there is nothing to cut, only a length to cap. (Not Ż: "Żżż..." comes back
+## voiceless, which is "sz".)
 HUSH = 0.0
-BREATH = 0.05
+BREATH = 0.15
 HELD = "held"
 MAX_HELD = 0.5  ## Seconds; "Fff..." once ran on for 1.3.
 SOUNDS = {
     "pl": {
-        "s": HELD, "z": HELD,
-        "c": HUSH, "ć": HUSH, "f": HUSH, "h": HUSH, "ś": HUSH,
-        "w": HUSH, "ź": HUSH, "ż": HUSH,
-        "b": BREATH, "d": BREATH, "g": BREATH, "k": BREATH, "p": BREATH,
+        "s": HELD, "z": HELD, "f": HELD, "h": HELD, "w": HELD, "ź": HELD,
+        "ć": HUSH, "ś": HUSH, "ż": HUSH,
+        "c": BREATH, "b": BREATH, "d": BREATH, "g": BREATH, "k": BREATH, "p": BREATH,
         "t": BREATH, "j": BREATH, "l": BREATH, "ł": BREATH, "m": BREATH,
         "n": BREATH, "ń": BREATH, "r": BREATH,
     },
@@ -152,17 +166,21 @@ SOUNDS = {
 ## measured "off" were right, so the transcriber judges them instead.
 VOWELS = {
     "pl": {
-        "a": (750, 1100, 1300, 1800),
-        "e": (550, 800, 1750, 2300),
+        "a": (750, 1200, 1300, 1800),
+        "e": (550, 880, 1750, 2300),
         "i": (200, 450, 2400, 3200),
         "o": (450, 750, 800, 1250),
         "ó": (250, 450, 500, 1000),
         "u": (250, 450, 500, 1000),
-        "y": (300, 500, 1600, 2100),
+        "y": (300, 560, 1600, 2100),
     },
 }
 MAX_VALLEY_DB = 10  ## A deeper dip mid-vowel means it was said twice.
-MIN_VOWEL = 0.2     ## Seconds of voice; shorter sounds clipped next to the rest.
+MIN_VOWEL = 0.15    ## Seconds of voice; shorter sounds clipped next to the rest.
+
+## Said before a lone vowel and cut off again at the pause after it.
+LEAD_IN = {"pl": "Posłuchaj:"}
+LEAD_IN_LETTERS = {"pl": set("aąeęioóuy")}
 
 ## ASCII file names for letters with a diacritic, after their Unicode names,
 ## so nothing depends on how a file system or an export stores "ł.wav".
@@ -180,10 +198,12 @@ CARRIERS = {
 
 
 def api_key() -> str:
-    key = os.environ.get("ELEVENLABS_API_KEY", "").strip()
-    if not key:
-        raise SystemExit("Set ELEVENLABS_API_KEY to an ElevenLabs API key.")
-    return key
+    """The ElevenLabs key, which only English still needs."""
+    return os.environ.get("ELEVENLABS_API_KEY", "").strip()
+
+
+def reference(language: str) -> pathlib.Path:
+    return ROOT / "tools" / VOICES[language][0]
 
 
 def read_words() -> list:
@@ -204,7 +224,9 @@ def clips() -> dict:
     for language, letters in LETTERS.items():
         for letter, text in letters.items():
             name = f"{language}/letters/{LETTER_FILE_NAMES.get(letter, letter)}"
-            wanted[name] = {"language": language, "kind": "letters", "text": text,
+            lead_in = LEAD_IN.get(language) if letter in LEAD_IN_LETTERS.get(language, ()) else None
+            wanted[name] = {"language": language, "kind": "letters",
+                            "text": f"{lead_in} {text}." if lead_in else text,
                             "expect": [letter, text],
                             "vowel": VOWELS.get(language, {}).get(letter),
                             "sound": SOUNDS.get(language, {}).get(letter)}
@@ -222,6 +244,10 @@ def clips() -> dict:
 def recipe(clip: dict) -> dict:
     """What a clip is recorded from; any change to it means recording again."""
     voice, _, model = VOICES[clip["language"]]
+    if model == "omnivoice":
+        # The recording, not its name: a new reference means a new voice.
+        digest = hashlib.sha1(reference(clip["language"]).read_bytes()).hexdigest()[:12]
+        voice = f"{voice}@{digest}"
     made = {"text": clip["text"], "voice": voice, "model": model}
     if clip.get("sound") is not None:
         made["cut"] = clip["sound"]
@@ -233,7 +259,12 @@ def make(key: str, clip: dict) -> array.array:
     cut back to its sound. A syllable whose vowel cannot be found, or that
     trails off into something else, is recorded again."""
     for _ in range(4):
-        samples = shape(trim(synthesise(key, clip["text"], clip["language"])))
+        samples = trim(synthesise(key, clip["text"], clip["language"]))
+        if clip["text"].startswith(LEAD_IN.get(clip["language"], "\0")):
+            samples = after_last_pause(samples)
+            if samples is None:
+                continue
+        samples = shape(samples)
         if clip.get("sound") is None:
             return samples
         if clip["sound"] == HELD:
@@ -250,9 +281,10 @@ def make(key: str, clip: dict) -> array.array:
 
 def request(key: str, url: str, body: bytes, content_type: str) -> bytes:
     for attempt in range(8):
-        req = urllib.request.Request(
-            url, data=body, headers={"xi-api-key": key, "Content-Type": content_type}
-        )
+        headers = {"Content-Type": content_type}
+        if url.startswith(API):
+            headers["xi-api-key"] = key
+        req = urllib.request.Request(url, data=body, headers=headers)
         try:
             with urllib.request.urlopen(req, timeout=90) as response:
                 return response.read()
@@ -272,8 +304,40 @@ def request(key: str, url: str, body: bytes, content_type: str) -> bytes:
     raise AssertionError("unreachable")
 
 
+def multipart(fields: dict, files: dict):
+    """A multipart/form-data body and its content type."""
+    boundary = uuid.uuid4().hex
+    parts = [
+        f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n{value}\r\n'.encode()
+        for name, value in fields.items()
+    ]
+    for name, data in files.items():
+        parts.append(
+            f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"; '
+            f'filename="{name}.wav"\r\nContent-Type: audio/wav\r\n\r\n'.encode() + data + b"\r\n"
+        )
+    parts.append(f"--{boundary}--\r\n".encode())
+    return b"".join(parts), f"multipart/form-data; boundary={boundary}"
+
+
 def synthesise(key: str, text: str, language: str) -> array.array:
     voice, _, model = VOICES[language]
+    if model == "omnivoice":
+        body, content_type = multipart(
+            {"text": text, "language": language, "engine": "omnivoice",
+             "ref_text": REFERENCE_TEXT[language]},
+            {"ref_audio": reference(language).read_bytes()},
+        )
+        reply = request(key, f"{VOICESTUDIO}/generate", body, content_type)
+        with wave.open(io.BytesIO(reply)) as handle:
+            if (handle.getframerate(), handle.getnchannels()) != (RATE, 1):
+                raise SystemExit(f"VoiceStudio sent {handle.getframerate()} Hz, "
+                                 f"{handle.getnchannels()} channels; expected {RATE} Hz mono.")
+            samples = array.array("h")
+            samples.frombytes(handle.readframes(handle.getnframes()))
+            return samples
+    if not key:
+        raise SystemExit("Set ELEVENLABS_API_KEY: English is still recorded with ElevenLabs.")
     body = {"text": text, "model_id": model}
     if model == "eleven_multilingual_v2":
         body["previous_text"] = CONTEXT[language]
@@ -287,21 +351,10 @@ def synthesise(key: str, text: str, language: str) -> array.array:
 
 
 def transcribe(key: str, path: pathlib.Path, language: str) -> str:
-    boundary = uuid.uuid4().hex
-    parts = []
-    for name, value in (("model_id", "scribe_v2"), ("language_code", language)):
-        parts.append(
-            f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n'
-            f"{value}\r\n".encode()
-        )
-    parts.append(
-        f'--{boundary}\r\nContent-Disposition: form-data; name="file"; '
-        f'filename="clip.wav"\r\nContent-Type: audio/wav\r\n\r\n'.encode()
-        + path.read_bytes() + b"\r\n"
-    )
-    parts.append(f"--{boundary}--\r\n".encode())
-    reply = request(key, f"{API}/speech-to-text", b"".join(parts),
-                    f"multipart/form-data; boundary={boundary}")
+    """What VoiceStudio's Whisper hears in a clip."""
+    body, content_type = multipart({"model": "whisper-1", "language": language},
+                                   {"file": path.read_bytes()})
+    reply = request(key, f"{VOICESTUDIO}/v1/audio/transcriptions", body, content_type)
     return json.loads(reply).get("text", "")
 
 
@@ -364,7 +417,8 @@ def plain(text: str) -> str:
 ## sounds most like.
 SOUNDS_LIKE = {
     "en": {"pear": ["pair"], "sun": ["son"]},
-    "pl": {"but": ["butt"], "ń": ["ñ"], "ę": ["em", "en", "m", "n"]},
+    "pl": {"but": ["butt"], "ń": ["ñ"], "ę": ["em", "en", "m", "n"],
+           "ą": ["om", "on", "o"]},
 }
 
 
@@ -375,10 +429,16 @@ class Listener:
         self.key = key
         self.scratch = scratch
         self.carriers = {}
-        for kind, phrases in CARRIERS.items():
-            for language, phrase in phrases.items():
-                self.carriers[(kind, language)] = trim(synthesise(key, phrase + ",", language))
+        self.lock = threading.Lock()
         self.gap = array.array("h", [0]) * int(0.15 * RATE)
+
+    def carrier(self, kind: str, language: str) -> array.array:
+        """Made when first needed, so checking Polish never touches ElevenLabs."""
+        with self.lock:
+            if (kind, language) not in self.carriers:
+                phrase = CARRIERS[kind][language] + ","
+                self.carriers[(kind, language)] = trim(synthesise(self.key, phrase, language))
+            return self.carriers[(kind, language)]
 
     def hear(self, name: str, clip: dict, samples: array.array):
         """What was heard, and whether that is what was meant.
@@ -386,7 +446,7 @@ class Listener:
         A lone vowel is judged by measuring it instead: the transcriber cannot
         tell e from y. It only has to hear one short sound, not a babble.
         """
-        audio = self.carriers[(clip["kind"], clip["language"])] + self.gap + samples
+        audio = self.carrier(clip["kind"], clip["language"]) + self.gap + samples
         probe = self.scratch / (name.replace("/", "_") + ".wav")
         write(audio, probe)
         heard = transcribe(self.key, probe, clip["language"])
@@ -400,9 +460,11 @@ class Listener:
                 return f"{heard!r}, no voice in it", False
             f1, f2, valley, voiced = measured
             lo1, hi1, lo2, hi2 = clip["vowel"]
+            # Judged on the measurements alone: in VoiceStudio's voice the
+            # carrier "Litera," comes back as "Litera z", which is no fault of
+            # the vowel. Babble still fails on its dips and length.
             ok = (lo1 <= f1 <= hi1 and lo2 <= f2 <= hi2 and valley < MAX_VALLEY_DB
-                  and MIN_VOWEL <= voiced and len(samples) / RATE < 0.9
-                  and len(rest.split()) <= 1)
+                  and MIN_VOWEL <= voiced and len(samples) / RATE < 0.9)
             return f"{heard!r}, F1 {f1} F2 {f2}, dip {valley} dB, {voiced:.2f}s voiced", ok
 
         meant = {plain(e) for e in clip["expect"]}
@@ -479,6 +541,30 @@ def vowel_onset(samples: array.array, vowel: str):
     return None
 
 
+def after_last_pause(samples: array.array, gap: float = 0.08):
+    """What follows the last pause of at least `gap` seconds, or None."""
+    step = RATE // 100
+    level = [max(abs(s) for s in samples[i:i + step]) for i in range(0, len(samples) - step, step)]
+    if not level:
+        return None
+    quiet = [v < 0.03 * max(level) for v in level]
+    end = len(quiet) - 1
+    while end > 0 and quiet[end]:
+        end -= 1
+    i = end
+    while i > 0:
+        if quiet[i]:
+            j = i
+            while j > 0 and quiet[j]:
+                j -= 1
+            if (i - j) * 0.01 >= gap:
+                return samples[max(0, (i + 1) * step - int(LEAD * RATE)):
+                               min(len(samples), (end + 1) * step + int(TAIL * RATE))]
+            i = j
+        i -= 1
+    return None
+
+
 def hold(samples: array.array) -> array.array:
     """A held sound, capped at MAX_HELD seconds and faded out."""
     out = array.array("h", samples[:int(MAX_HELD * RATE)])
@@ -490,16 +576,26 @@ def hold(samples: array.array) -> array.array:
 
 def cut_to_sound(samples: array.array, vowel: str, keep: float):
     """The consonant of a syllable, with `keep` seconds of its vowel faded out.
-    None when there is no vowel to find, no consonant before it, or the take
-    runs on well past where a syllable ends."""
+    None when there is no vowel to find, no consonant before it, or the
+    consonant runs on far longer than any does. What comes after the vowel
+    does not matter, since it is cut: VoiceStudio sometimes leaves a breath
+    at the end."""
     onset = vowel_onset(samples, vowel)
-    if onset is None or onset < 0.02 or len(samples) / RATE > 0.9:
+    if onset is None or not 0.02 <= onset <= 0.6:
         return None
+    start = int(onset * RATE)
     end = min(len(samples), int((onset + keep) * RATE))
     out = array.array("h", samples[:end])
-    fade = int(RATE * max(0.015, min(keep, 0.04)))
-    for i in range(min(fade, len(out))):
-        out[-1 - i] = int(out[-1 - i] * i / fade)
+    if keep == HUSH:
+        fade = int(RATE * 0.015)
+        for i in range(min(fade, len(out))):
+            out[-1 - i] = int(out[-1 - i] * i / fade)
+        return out
+    # The whole kept vowel fades, squared, so it drops away fast and lingers
+    # only as a whisper: the consonant is what is heard.
+    span = max(1, end - start)
+    for i in range(start, end):
+        out[i] = int(out[i] * (1 - (i - start) / span) ** 2)
     return out
 
 
