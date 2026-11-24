@@ -142,14 +142,15 @@ LETTERS = {
 ## The rest were chosen by ear, letter by letter, from a page of versions. A
 ## number is seconds of vowel kept, fading on a squared curve. A dict can keep
 ## more of the vowel on a gentler curve, or "stretch" the consonant itself to
-## that many seconds before the vowel: N, W and Ź sounded right only longer
-## than the voice would say them, and slowing down a voiced sound is
+## that many seconds before the vowel: L, N, W and Ź sounded right only longer
+## than the voice would say them (L longer still), and slowing down a voiced sound is
 ## something Praat does cleanly (on a voiceless hiss it adds a buzz).
 HUSH = 0.0
 BREATH = 0.15
 LONGER = {"keep": 0.3, "curve": 1.5}
 STRETCHED = {"keep": 0.12, "stretch": 0.32}
 STRETCHED_HUSH = {"keep": 0.0, "stretch": 0.32}
+STRETCHED_L = {"keep": 0.12, "stretch": 0.45}  ## L was still too short at 0.32.
 HELD = "held"
 MAX_HELD = 0.5  ## Seconds; "Fff..." once ran on for 1.3.
 SOUNDS = {
@@ -157,9 +158,9 @@ SOUNDS = {
         "s": HELD, "z": HELD, "f": HELD, "h": HELD,
         "ś": HUSH, "ż": HUSH,
         "c": BREATH, "d": BREATH, "g": BREATH, "k": BREATH, "p": BREATH,
-        "t": BREATH, "j": BREATH, "l": BREATH, "ł": BREATH, "m": BREATH, "ń": BREATH,
+        "t": BREATH, "j": BREATH, "ł": BREATH, "m": BREATH, "ń": BREATH,
         "b": LONGER, "ć": LONGER, "r": LONGER,
-        "n": STRETCHED, "w": STRETCHED_HUSH, "ź": STRETCHED_HUSH,
+        "n": STRETCHED, "l": STRETCHED_L, "w": STRETCHED_HUSH, "ź": STRETCHED_HUSH,
     },
 }
 

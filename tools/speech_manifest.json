@@ -468,7 +468,10 @@
   "text": "ly",
   "voice": "voices/pl.wav@f2a886eeb380",
   "model": "omnivoice",
-  "cut": 0.15
+  "cut": {
+   "keep": 0.12,
+   "stretch": 0.45
+  }
  },
  "pl/letters/l-stroke": {
   "text": "ły",
