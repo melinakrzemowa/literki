@@ -121,8 +121,8 @@ LETTERS = {
         "e": "e", "ę": "ę", "f": "Fff...", "g": "gy", "h": "Hhh...", "i": "i",
         "j": "jy", "k": "ky", "l": "ly", "ł": "ły", "m": "my", "n": "ny",
         "ń": "ni", "o": "o", "ó": "u", "p": "py", "r": "ry", "s": "Sss...",
-        "ś": "si", "t": "ty", "u": "u", "w": "Www...", "y": "yyy", "z": "Zzz...",
-        "ź": "Źźź...", "ż": "rzy",
+        "ś": "si", "t": "ty", "u": "u", "w": "wy", "y": "yyy", "z": "Zzz...",
+        "ź": "zi", "ż": "rzy",
     },
 }
 
@@ -134,21 +134,32 @@ LETTERS = {
 ## that the consonant has room to be heard. At 0.05 s fourteen of them were
 ## "too short" to a listener.
 ##
-## S, Z, F, H, W and Ź are held instead, the way you would hiss or buzz them to
-## a child: "Sss..." comes back as a clean hiss with no vowel in it at all, so
-## there is nothing to cut, only a length to cap. (Not Ż: "Żżż..." comes back
-## voiceless, which is "sz".)
+## S, Z, F and H are held instead, the way you would hiss them to a child:
+## "Sss..." comes back as a clean hiss with no vowel in it at all, so there is
+## nothing to cut, only a length to cap. (Not Ż: "Żżż..." comes back voiceless,
+## which is "sz"; and "Www..." comes back as three w's, not one long one.)
+##
+## The rest were chosen by ear, letter by letter, from a page of versions. A
+## number is seconds of vowel kept, fading on a squared curve. A dict can keep
+## more of the vowel on a gentler curve, or "stretch" the consonant itself to
+## that many seconds before the vowel: N, W and Ź sounded right only longer
+## than the voice would say them, and slowing down a voiced sound is
+## something Praat does cleanly (on a voiceless hiss it adds a buzz).
 HUSH = 0.0
 BREATH = 0.15
+LONGER = {"keep": 0.3, "curve": 1.5}
+STRETCHED = {"keep": 0.12, "stretch": 0.32}
+STRETCHED_HUSH = {"keep": 0.0, "stretch": 0.32}
 HELD = "held"
 MAX_HELD = 0.5  ## Seconds; "Fff..." once ran on for 1.3.
 SOUNDS = {
     "pl": {
-        "s": HELD, "z": HELD, "f": HELD, "h": HELD, "w": HELD, "ź": HELD,
-        "ć": HUSH, "ś": HUSH, "ż": HUSH,
-        "c": BREATH, "b": BREATH, "d": BREATH, "g": BREATH, "k": BREATH, "p": BREATH,
-        "t": BREATH, "j": BREATH, "l": BREATH, "ł": BREATH, "m": BREATH,
-        "n": BREATH, "ń": BREATH, "r": BREATH,
+        "s": HELD, "z": HELD, "f": HELD, "h": HELD,
+        "ś": HUSH, "ż": HUSH,
+        "c": BREATH, "d": BREATH, "g": BREATH, "k": BREATH, "p": BREATH,
+        "t": BREATH, "j": BREATH, "l": BREATH, "ł": BREATH, "m": BREATH, "ń": BREATH,
+        "b": LONGER, "ć": LONGER, "r": LONGER,
+        "n": STRETCHED, "w": STRETCHED_HUSH, "ź": STRETCHED_HUSH,
     },
 }
 
@@ -574,8 +585,21 @@ def hold(samples: array.array) -> array.array:
     return out
 
 
-def cut_to_sound(samples: array.array, vowel: str, keep: float):
-    """The consonant of a syllable, with `keep` seconds of its vowel faded out.
+def lengthen(samples: array.array, seconds: float) -> array.array:
+    """Slowed down to `seconds` by Praat, keeping the pitch. Praat stretches
+    at most threefold in one go, so a short consonant takes a few passes."""
+    import parselmouth
+    from parselmouth.praat import call
+
+    sound = parselmouth.Sound([s / 32768 for s in samples], sampling_frequency=RATE)
+    while sound.duration < seconds * 0.98:
+        sound = call(sound, "Lengthen (overlap-add)", 75, 600, min(3.0, seconds / sound.duration))
+    return array.array("h", [max(-32768, min(32767, int(v * 32768))) for v in sound.values[0]])
+
+
+def cut_to_sound(samples: array.array, vowel: str, how):
+    """The consonant of a syllable, with some of its vowel faded out; `how` is
+    a SOUNDS entry.
     None when there is no vowel to find, no consonant before it, or the
     consonant runs on far longer than any does. What comes after the vowel
     does not matter, since it is cut: VoiceStudio sometimes leaves a breath
@@ -583,6 +607,9 @@ def cut_to_sound(samples: array.array, vowel: str, keep: float):
     onset = vowel_onset(samples, vowel)
     if onset is None or not 0.02 <= onset <= 0.6:
         return None
+    if not isinstance(how, dict):
+        how = {"keep": how}
+    keep, curve = how["keep"], how.get("curve", 2)
     start = int(onset * RATE)
     end = min(len(samples), int((onset + keep) * RATE))
     out = array.array("h", samples[:end])
@@ -590,13 +617,28 @@ def cut_to_sound(samples: array.array, vowel: str, keep: float):
         fade = int(RATE * 0.015)
         for i in range(min(fade, len(out))):
             out[-1 - i] = int(out[-1 - i] * i / fade)
+    else:
+        # The kept vowel fades all the way, so it drops away and lingers only
+        # as a whisper: the consonant is what is heard.
+        span = max(1, end - start)
+        for i in range(start, end):
+            out[i] = int(out[i] * (1 - (i - start) / span) ** curve)
+    if "stretch" not in how:
         return out
-    # The whole kept vowel fades, squared, so it drops away fast and lingers
-    # only as a whisper: the consonant is what is heard.
-    span = max(1, end - start)
-    for i in range(start, end):
-        out[i] = int(out[i] * (1 - (i - start) / span) ** 2)
-    return out
+    # Slow the consonant down, then join it back to its vowel over 10 ms.
+    consonant = lengthen(out[:start], how["stretch"])
+    vowel_part = out[start:]
+    blend = min(int(0.01 * RATE), len(consonant), len(vowel_part))
+    joined = array.array("h", consonant[:len(consonant) - blend])
+    for i in range(blend):
+        joined.append(int(consonant[len(consonant) - blend + i] * (1 - i / blend)
+                          + vowel_part[i] * i / blend))
+    joined.extend(vowel_part[blend:])
+    if keep == HUSH:
+        fade = int(RATE * 0.015)
+        for i in range(min(fade, len(joined))):
+            joined[-1 - i] = int(joined[-1 - i] * i / fade)
+    return joined
 
 
 def check(listener: Listener, wanted: dict, names: list) -> list:

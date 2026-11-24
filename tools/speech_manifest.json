@@ -393,7 +393,10 @@
   "text": "by",
   "voice": "voices/pl.wav@f2a886eeb380",
   "model": "omnivoice",
-  "cut": 0.15
+  "cut": {
+   "keep": 0.3,
+   "curve": 1.5
+  }
  },
  "pl/letters/c": {
   "text": "cy",
@@ -405,7 +408,10 @@
   "text": "ci",
   "voice": "voices/pl.wav@f2a886eeb380",
   "model": "omnivoice",
-  "cut": 0.0
+  "cut": {
+   "keep": 0.3,
+   "curve": 1.5
+  }
  },
  "pl/letters/d": {
   "text": "dy",
@@ -480,7 +486,10 @@
   "text": "ny",
   "voice": "voices/pl.wav@f2a886eeb380",
   "model": "omnivoice",
-  "cut": 0.15
+  "cut": {
+   "keep": 0.12,
+   "stretch": 0.32
+  }
  },
  "pl/letters/n-acute": {
   "text": "ni",
@@ -508,7 +517,10 @@
   "text": "ry",
   "voice": "voices/pl.wav@f2a886eeb380",
   "model": "omnivoice",
-  "cut": 0.15
+  "cut": {
+   "keep": 0.3,
+   "curve": 1.5
+  }
  },
  "pl/letters/s": {
   "text": "Sss...",
@@ -534,10 +546,13 @@
   "model": "omnivoice"
  },
  "pl/letters/w": {
-  "text": "Www...",
+  "text": "wy",
   "voice": "voices/pl.wav@f2a886eeb380",
   "model": "omnivoice",
-  "cut": "held"
+  "cut": {
+   "keep": 0.0,
+   "stretch": 0.32
+  }
  },
  "pl/letters/y": {
   "text": "Posłuchaj: yyy.",
@@ -551,10 +566,13 @@
   "cut": "held"
  },
  "pl/letters/z-acute": {
-  "text": "Źźź...",
+  "text": "zi",
   "voice": "voices/pl.wav@f2a886eeb380",
   "model": "omnivoice",
-  "cut": "held"
+  "cut": {
+   "keep": 0.0,
+   "stretch": 0.32
+  }
  },
  "pl/letters/z-dot": {
   "text": "rzy",
