@@ -18,6 +18,7 @@ jobs:
     permissions:
       contents: read
       packages: write
+      id-token: write   # the OIDC token for the keyless deploy
 
     steps:
       - uses: actions/checkout@v4
@@ -99,50 +100,20 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      # ---- SSH + cloudflared deploy -----------------------------------------
-
-      - name: Install cloudflared
+      # ---- deploy on the Air: keyless ---------------------------------------
+      # No key or secret in GitHub: the job asks GitHub for an OIDC token (permissions: id-token: write) and sends
+      # it to air-deploy on the Air, which checks that it comes from this repo's main branch and then does the
+      # deploy it has on file for literki: pull ghcr.io/melinakrzemowa/literki:$VERSION (and :latest), `docker
+      # compose up -d` with the Air's own docker-compose.yml, prune, check that :4012 answers. The repo picks only
+      # the image tag; docker-compose.yml here is a copy of the Air's (air-infra/services/literki.melinakrzemowa.pl)
+      # and changing it doesn't change the Air. Docs: air-infra/services/deploy.melinakrzemowa.pl/README.md.
+      - name: Deploy on the Air
         run: |
-          curl -sSL -o cloudflared.deb \
-            https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64.deb
-          sudo dpkg -i cloudflared.deb
-
-      - name: Configure SSH
-        run: |
-          mkdir -p ~/.ssh
-          echo "${{ secrets.PRIVATE_KEY }}" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
-          cat >> ~/.ssh/config <<EOF
-          Host airssh.melinakrzemowa.pl
-            HostName airssh.melinakrzemowa.pl
-            User ${{ secrets.SSH_USERNAME }}
-            IdentityFile ~/.ssh/id_ed25519
-            ProxyCommand cloudflared access ssh --hostname %h
-            StrictHostKeyChecking no
-            UserKnownHostsFile /dev/null
-          EOF
-
-      - name: Deploy on Air
-        env:
-          SSH_TARGET: ${{ secrets.SSH_USERNAME }}@airssh.melinakrzemowa.pl
-          DEPLOY_DIR: /Users/${{ secrets.SSH_USERNAME }}/services/literki.melinakrzemowa.pl
-        run: |
-          set -e
-          ssh "$SSH_TARGET" "mkdir -p '$DEPLOY_DIR'"
-          scp docker-compose.yml "$SSH_TARGET:$DEPLOY_DIR/docker-compose.yml"
-          ssh "$SSH_TARGET" "VERSION=$VERSION DEPLOY_DIR=$DEPLOY_DIR bash -s" <<'EOF'
-          set -e
-          cd "$DEPLOY_DIR"
-          docker pull ghcr.io/melinakrzemowa/literki:$VERSION
-          # Refresh the local :latest tag too. compose falls back to :latest when VERSION is unset,
-          # and docker only updates the tag it pulled, so this keeps that fallback from starting a stale image.
-          docker pull ghcr.io/melinakrzemowa/literki:latest
-          VERSION=$VERSION docker compose up -d
-          docker image prune -f
-          EOF
-
-      - name: Check it answers
-        run: |
-          sleep 5
-          ssh "${{ secrets.SSH_USERNAME }}@airssh.melinakrzemowa.pl" \
-            "curl -fsS -o /dev/null -w 'literki responds %{http_code}\n' http://localhost:4012/"
+          set -euo pipefail
+          TOKEN=$(curl -fsS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://deploy.melinakrzemowa.pl" | jq -r .value)
+          echo "::add-mask::$TOKEN"
+          curl -sS --no-buffer --fail-with-body --max-time 900 -X POST --data-binary '' \
+            -H "Authorization: Bearer $TOKEN" \
+            "https://deploy.melinakrzemowa.pl/v1/literki?version=$VERSION" | tee deploy.out
+          tail -1 deploy.out | grep -qx 'RESULT ok'
